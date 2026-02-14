@@ -1,0 +1,922 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finance Dashboard</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      color: #2c3e50;
+      line-height: 1.6;
+    }
+
+    .container {
+      display: flex;
+      height: 100%;
+      flex-direction: column;
+    }
+
+    /* Header Styles */
+    header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 1.5rem 2rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      position: relative;
+      z-index: 100;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      opacity: 0.95;
+      font-weight: 300;
+    }
+
+    /* Navigation Styles */
+    nav {
+      background: white;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 90;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      margin: 0;
+      padding: 0;
+    }
+
+    nav li {
+      margin: 0;
+    }
+
+    nav a {
+      display: block;
+      padding: 1rem 1.5rem;
+      color: #2c3e50;
+      text-decoration: none;
+      font-weight: 500;
+      border-bottom: 3px solid transparent;
+      transition: all 0.3s ease;
+      font-size: 0.95rem;
+    }
+
+    nav a:hover {
+      color: #667eea;
+      border-bottom-color: #667eea;
+    }
+
+    nav a.active {
+      color: #667eea;
+      border-bottom-color: #667eea;
+    }
+
+    /* Toggle Button for Mobile */
+    .nav-toggle {
+      display: none;
+      background: none;
+      border: none;
+      color: #2c3e50;
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 0.75rem 1rem;
+    }
+
+    /* Main Layout */
+    .main-content {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Sidebar Styles */
+    aside {
+      width: 280px;
+      background: white;
+      border-right: 1px solid #e0e0e0;
+      overflow-y: auto;
+      padding: 2rem 1.5rem;
+      box-shadow: 2px 0 8px rgba(0, 0, 0, 0.05);
+    }
+
+    aside h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      color: #2c3e50;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .filter-group {
+      margin-bottom: 2rem;
+    }
+
+    .filter-group label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 0.75rem;
+      color: #2c3e50;
+    }
+
+    .filter-group select,
+    .filter-group input {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background: white;
+      color: #2c3e50;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    .filter-group select:focus,
+    .filter-group input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .filter-btn {
+      width: 100%;
+      padding: 0.75rem;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 1rem;
+    }
+
+    .filter-btn:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    /* Main Dashboard Area */
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 2rem;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    }
+
+    /* Metrics Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .metric-card {
+      background: white;
+      padding: 1.75rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+    }
+
+    .metric-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    .metric-label {
+      font-size: 0.85rem;
+      color: #7f8c8d;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.75rem;
+    }
+
+    .metric-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #2c3e50;
+      margin-bottom: 0.5rem;
+    }
+
+    .metric-change {
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .metric-change.positive {
+      color: #27ae60;
+    }
+
+    .metric-change.negative {
+      color: #e74c3c;
+    }
+
+    .metric-icon {
+      display: inline-block;
+      font-size: 0.8rem;
+      margin-right: 0.25rem;
+    }
+
+    /* Section Titles */
+    section h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      color: #2c3e50;
+      border-left: 4px solid #667eea;
+      padding-left: 1rem;
+    }
+
+    /* Chart Placeholder */
+    .chart-container {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      margin-bottom: 2rem;
+    }
+
+    #chart-placeholder {
+      height: 300px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+
+    /* Transactions Table */
+    .transactions-container {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+    }
+
+    .transactions-header {
+      padding: 1.75rem;
+      border-bottom: 2px solid #f0f0f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .transactions-header h2 {
+      margin: 0;
+      border: none;
+      padding: 0;
+      font-size: 1.3rem;
+    }
+
+    .transactions-header button {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 0.65rem 1.25rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .transactions-header button:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      background: #f8f9fa;
+      padding: 1rem 1.75rem;
+      text-align: left;
+      font-weight: 600;
+      color: #2c3e50;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid #e0e0e0;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #f0f0f0;
+      transition: background 0.2s ease;
+    }
+
+    tbody tr:hover {
+      background: #f8f9fa;
+    }
+
+    tbody td {
+      padding: 1.25rem 1.75rem;
+      color: #2c3e50;
+      font-size: 0.95rem;
+    }
+
+    .transaction-date {
+      color: #7f8c8d;
+      font-weight: 500;
+    }
+
+    .transaction-description {
+      font-weight: 500;
+    }
+
+    .transaction-category {
+      display: inline-block;
+      padding: 0.35rem 0.75rem;
+      background: #ecf0f1;
+      color: #2c3e50;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .transaction-amount {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .transaction-amount.income {
+      color: #27ae60;
+    }
+
+    .transaction-amount.expense {
+      color: #e74c3c;
+    }
+
+    /* Footer */
+    footer {
+      background: #2c3e50;
+      color: white;
+      padding: 2rem;
+      text-align: center;
+      font-size: 0.9rem;
+      margin-top: auto;
+    }
+
+    footer p {
+      margin: 0.5rem 0;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 1024px) {
+      aside {
+        width: 240px;
+        padding: 1.5rem 1rem;
+      }
+
+      main {
+        padding: 1.5rem;
+      }
+
+      .metrics-grid {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .main-content {
+        flex-direction: column;
+      }
+
+      aside {
+        width: 100%;
+        border-right: none;
+        border-top: 1px solid #e0e0e0;
+        padding: 1.5rem;
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: 80;
+        max-height: 70vh;
+        overflow-y: auto;
+        background: white;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      aside.open {
+        display: block;
+      }
+
+      .nav-toggle {
+        display: inline-block;
+      }
+
+      nav ul {
+        flex-wrap: wrap;
+      }
+
+      nav a {
+        padding: 0.75rem 1rem;
+        font-size: 0.9rem;
+      }
+
+      main {
+        padding: 1rem;
+      }
+
+      .metrics-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+
+      .metric-card {
+        padding: 1.5rem;
+      }
+
+      .metric-value {
+        font-size: 1.75rem;
+      }
+
+      #chart-placeholder {
+        height: 250px;
+        font-size: 1rem;
+      }
+
+      table {
+        font-size: 0.9rem;
+      }
+
+      thead th,
+      tbody td {
+        padding: 0.75rem 1rem;
+      }
+
+      .transaction-category {
+        display: block;
+        margin: 0.5rem 0;
+        width: fit-content;
+      }
+
+      section h2 {
+        font-size: 1.25rem;
+        margin-bottom: 1rem;
+      }
+
+      header {
+        padding: 1rem 1.5rem;
+      }
+
+      header h1 {
+        font-size: 1.5rem;
+      }
+
+      .transactions-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+
+      .transactions-header button {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        font-size: 14px;
+      }
+
+      header {
+        padding: 1rem 1rem;
+      }
+
+      header h1 {
+        font-size: 1.25rem;
+      }
+
+      header p {
+        font-size: 0.85rem;
+      }
+
+      nav a {
+        padding: 0.65rem 0.75rem;
+        font-size: 0.8rem;
+      }
+
+      main {
+        padding: 0.75rem;
+      }
+
+      .metrics-grid {
+        gap: 0.75rem;
+      }
+
+      .metric-card {
+        padding: 1rem;
+      }
+
+      .metric-value {
+        font-size: 1.5rem;
+      }
+
+      .metric-label {
+        font-size: 0.75rem;
+      }
+
+      table {
+        font-size: 0.8rem;
+      }
+
+      thead th,
+      tbody td {
+        padding: 0.5rem 0.75rem;
+      }
+
+      #chart-placeholder {
+        height: 200px;
+        font-size: 0.9rem;
+      }
+
+      aside {
+        padding: 1rem;
+      }
+
+      .filter-group {
+        margin-bottom: 1.25rem;
+      }
+
+      .transactions-header {
+        padding: 1rem;
+      }
+
+      section h2 {
+        font-size: 1.1rem;
+        padding-left: 0.75rem;
+      }
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="https://cdn.tailwindcss.com/3.4.17" type="text/javascript"></script>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="container"><!-- Header -->
+   <header>
+    <h1 id="dashboard-title">FinTrack Dashboard</h1>
+    <p id="user-greeting">Welcome back! Here's your financial overview.</p>
+   </header><!-- Navigation -->
+   <nav><button class="nav-toggle" aria-label="Toggle filters">☰</button>
+    <ul>
+     <li><a href="#overview" class="active">Overview</a></li>
+     <li><a href="#accounts">Accounts</a></li>
+     <li><a href="#transactions">Transactions</a></li>
+     <li><a href="#reports">Reports</a></li>
+     <li><a href="#settings">Settings</a></li>
+    </ul>
+   </nav>
+   <div class="main-content"><!-- Sidebar with Filters -->
+    <aside id="sidebar">
+     <h3>Quick Filters</h3>
+     <div class="filter-group"><label for="filter-account">Account Type</label> <select id="filter-account"> <option value="">All Accounts</option> <option value="checking">Checking</option> <option value="savings">Savings</option> <option value="investment">Investment</option> <option value="credit">Credit Card</option> </select>
+     </div>
+     <div class="filter-group"><label for="filter-category">Category</label> <select id="filter-category"> <option value="">All Categories</option> <option value="food">Food &amp; Dining</option> <option value="transport">Transportation</option> <option value="shopping">Shopping</option> <option value="utilities">Utilities</option> <option value="entertainment">Entertainment</option> <option value="salary">Salary</option> </select>
+     </div>
+     <div class="filter-group"><label for="filter-date">Date Range</label> <input type="date" id="filter-date">
+     </div><button class="filter-btn" onclick="applyFilters()">Apply Filters</button>
+    </aside><!-- Main Dashboard -->
+    <main id="main-dashboard"><!-- Key Metrics -->
+     <section id="metrics-section">
+      <div class="metrics-grid">
+       <div class="metric-card">
+        <div class="metric-label" id="total-balance-label">
+         Total Balance
+        </div>
+        <div class="metric-value">
+         $24,582.50
+        </div>
+        <div class="metric-change positive"><span class="metric-icon">📈</span>+$1,245 this month
+        </div>
+       </div>
+       <div class="metric-card">
+        <div class="metric-label" id="income-label">
+         Monthly Income
+        </div>
+        <div class="metric-value">
+         $5,800.00
+        </div>
+        <div class="metric-change positive"><span class="metric-icon">✓</span>On track
+        </div>
+       </div>
+       <div class="metric-card">
+        <div class="metric-label" id="expenses-label">
+         Monthly Expenses
+        </div>
+        <div class="metric-value">
+         $3,420.75
+        </div>
+        <div class="metric-change negative"><span class="metric-icon">📉</span>+$265 vs last month
+        </div>
+       </div>
+       <div class="metric-card">
+        <div class="metric-label" id="savings-label">
+         Savings Goal
+        </div>
+        <div class="metric-value">
+         $2,379.25
+        </div>
+        <div class="metric-change positive"><span class="metric-icon">🎯</span>41% of goal reached
+        </div>
+       </div>
+      </div>
+     </section><!-- Chart Placeholder -->
+     <section id="chart-section">
+      <h2 id="chart-title">Income vs Expenses</h2>
+      <div class="chart-container">
+       <div id="chart-placeholder">
+        📊 Chart Placeholder - Replace with your JavaScript charting library
+       </div>
+      </div>
+     </section><!-- Recent Transactions -->
+     <section id="transactions-section">
+      <div class="transactions-container">
+       <div class="transactions-header">
+        <h2>Recent Transactions</h2><button onclick="viewAllTransactions()">View All</button>
+       </div>
+       <table>
+        <thead>
+         <tr>
+          <th>Date</th>
+          <th>Description</th>
+          <th>Category</th>
+          <th>Amount</th>
+         </tr>
+        </thead>
+        <tbody id="transactions-table">
+         <tr>
+          <td class="transaction-date">Dec 15, 2024</td>
+          <td class="transaction-description">Whole Foods Market</td>
+          <td><span class="transaction-category">Food &amp; Dining</span></td>
+          <td class="transaction-amount expense">-$87.45</td>
+         </tr>
+         <tr>
+          <td class="transaction-date">Dec 14, 2024</td>
+          <td class="transaction-description">Monthly Salary Deposit</td>
+          <td><span class="transaction-category">Salary</span></td>
+          <td class="transaction-amount income">+$5,800.00</td>
+         </tr>
+         <tr>
+          <td class="transaction-date">Dec 13, 2024</td>
+          <td class="transaction-description">Shell Gas Station</td>
+          <td><span class="transaction-category">Transportation</span></td>
+          <td class="transaction-amount expense">-$52.30</td>
+         </tr>
+         <tr>
+          <td class="transaction-date">Dec 12, 2024</td>
+          <td class="transaction-description">Netflix Subscription</td>
+          <td><span class="transaction-category">Entertainment</span></td>
+          <td class="transaction-amount expense">-$15.99</td>
+         </tr>
+         <tr>
+          <td class="transaction-date">Dec 11, 2024</td>
+          <td class="transaction-description">Amazon Purchase</td>
+          <td><span class="transaction-category">Shopping</span></td>
+          <td class="transaction-amount expense">-$124.50</td>
+         </tr>
+         <tr>
+          <td class="transaction-date">Dec 10, 2024</td>
+          <td class="transaction-description">Electric Bill Payment</td>
+          <td><span class="transaction-category">Utilities</span></td>
+          <td class="transaction-amount expense">-$142.00</td>
+         </tr>
+         <tr>
+          <td class="transaction-date">Dec 9, 2024</td>
+          <td class="transaction-description">Starbucks Coffee</td>
+          <td><span class="transaction-category">Food &amp; Dining</span></td>
+          <td class="transaction-amount expense">-$6.75</td>
+         </tr>
+         <tr>
+          <td class="transaction-date">Dec 8, 2024</td>
+          <td class="transaction-description">Uber Trip</td>
+          <td><span class="transaction-category">Transportation</span></td>
+          <td class="transaction-amount expense">-$18.50</td>
+         </tr>
+        </tbody>
+       </table>
+      </div>
+     </section>
+    </main>
+   </div><!-- Footer -->
+   <footer>
+    <p>© 2024 FinTrack Dashboard. All rights reserved.</p>
+    <p>Last updated: December 15, 2024 | Data refreshed every 24 hours</p>
+   </footer>
+  </div>
+  <script>
+    const defaultConfig = {
+      dashboard_title: 'FinTrack Dashboard',
+      user_greeting: 'Welcome back! Here\'s your financial overview.',
+      total_balance_label: 'Total Balance',
+      income_label: 'Monthly Income',
+      expenses_label: 'Monthly Expenses',
+      savings_label: 'Savings Goal',
+      chart_title: 'Income vs Expenses',
+      primary_color: '#667eea',
+      secondary_color: '#764ba2',
+      text_color: '#2c3e50',
+      accent_color: '#27ae60',
+      font_family: 'system-ui',
+      font_size: 16
+    };
+
+    let config = { ...defaultConfig };
+
+    // Mobile menu toggle
+    const navToggle = document.querySelector('.nav-toggle');
+    const sidebar = document.getElementById('sidebar');
+
+    if (navToggle) {
+      navToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('open');
+      });
+    }
+
+    // Close sidebar when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('aside') && !e.target.closest('.nav-toggle')) {
+        sidebar.classList.remove('open');
+      }
+    });
+
+    // Filter functionality
+    function applyFilters() {
+      const account = document.getElementById('filter-account').value;
+      const category = document.getElementById('filter-category').value;
+      const date = document.getElementById('filter-date').value;
+
+      console.log('Filters applied:', { account, category, date });
+      alert(`Filters applied!\nAccount: ${account || 'All'}\nCategory: ${category || 'All'}\nDate: ${date || 'Any'}`);
+    }
+
+    function viewAllTransactions() {
+      console.log('Viewing all transactions');
+      alert('Navigating to full transactions view...');
+    }
+
+    // Element SDK integration
+    async function onConfigChange(newConfig) {
+      config = { ...defaultConfig, ...newConfig };
+
+      // Update text content
+      document.getElementById('dashboard-title').textContent = config.dashboard_title;
+      document.getElementById('user-greeting').textContent = config.user_greeting;
+      document.getElementById('total-balance-label').textContent = config.total_balance_label;
+      document.getElementById('income-label').textContent = config.income_label;
+      document.getElementById('expenses-label').textContent = config.expenses_label;
+      document.getElementById('savings-label').textContent = config.savings_label;
+      document.getElementById('chart-title').textContent = config.chart_title;
+
+      // Update colors
+      const primaryColor = config.primary_color || defaultConfig.primary_color;
+      const secondaryColor = config.secondary_color || defaultConfig.secondary_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const accentColor = config.accent_color || defaultConfig.accent_color;
+
+      document.documentElement.style.setProperty('--primary-color', primaryColor);
+      document.documentElement.style.setProperty('--secondary-color', secondaryColor);
+
+      // Update header gradient
+      document.querySelector('header').style.background = `linear-gradient(135deg, ${primaryColor} 0%, ${secondaryColor} 100%)`;
+
+      // Update link colors
+      const links = document.querySelectorAll('nav a');
+      links.forEach(link => {
+        link.style.color = textColor;
+      });
+
+      // Update button colors
+      const buttons = document.querySelectorAll('.filter-btn, .transactions-header button');
+      buttons.forEach(btn => {
+        btn.style.background = primaryColor;
+      });
+
+      // Update font
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const fontSize = config.font_size || defaultConfig.font_size;
+      document.body.style.fontFamily = fontFamily;
+      document.body.style.fontSize = `${fontSize}px`;
+    }
+
+    function mapToCapabilities(currentConfig) {
+      return {
+        recolorables: [
+          {
+            get: () => currentConfig.primary_color || defaultConfig.primary_color,
+            set: (value) => {
+              currentConfig.primary_color = value;
+              window.elementSdk.setConfig({ primary_color: value });
+            }
+          },
+          {
+            get: () => currentConfig.secondary_color || defaultConfig.secondary_color,
+            set: (value) => {
+              currentConfig.secondary_color = value;
+              window.elementSdk.setConfig({ secondary_color: value });
+            }
+          },
+          {
+            get: () => currentConfig.text_color || defaultConfig.text_color,
+            set: (value) => {
+              currentConfig.text_color = value;
+              window.elementSdk.setConfig({ text_color: value });
+            }
+          },
+          {
+            get: () => currentConfig.accent_color || defaultConfig.accent_color,
+            set: (value) => {
+              currentConfig.accent_color = value;
+              window.elementSdk.setConfig({ accent_color: value });
+            }
+          }
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => currentConfig.font_family || defaultConfig.font_family,
+          set: (value) => {
+            currentConfig.font_family = value;
+            window.elementSdk.setConfig({ font_family: value });
+          }
+        },
+        fontSizeable: {
+          get: () => currentConfig.font_size || defaultConfig.font_size,
+          set: (value) => {
+            currentConfig.font_size = value;
+            window.elementSdk.setConfig({ font_size: value });
+          }
+        }
+      };
+    }
+
+    function mapToEditPanelValues(currentConfig) {
+      return new Map([
+        ['dashboard_title', currentConfig.dashboard_title || defaultConfig.dashboard_title],
+        ['user_greeting', currentConfig.user_greeting || defaultConfig.user_greeting],
+        ['total_balance_label', currentConfig.total_balance_label || defaultConfig.total_balance_label],
+        ['income_label', currentConfig.income_label || defaultConfig.income_label],
+        ['expenses_label', currentConfig.expenses_label || defaultConfig.expenses_label],
+        ['savings_label', currentConfig.savings_label || defaultConfig.savings_label],
+        ['chart_title', currentConfig.chart_title || defaultConfig.chart_title]
+      ]);
+    }
+
+    // Initialize Element SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+
+    // Active nav link on scroll
+    const navLinks = document.querySelectorAll('nav a');
+    navLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        navLinks.forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+      });
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cdc796b171c445b',t:'MTc3MTA3MTE1Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
